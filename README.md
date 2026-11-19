@@ -144,4 +144,13 @@ git log --format='%h %ad %s' --date=iso | head -20
 - ¿Has pensado en usar `git` desde la terminal para hacer los cambios... a lo Pro? ;-)
 ```
 
+## Mis cambios (ejercicios 1 a 5)
+
+- **Ej. 1**: post `consultas-sql.md` con etiqueta `sql`; sube el conteo en la home.
+- **Ej. 2**: `index.py --drafts` indexa también los borradores; `make serve` lo usa y `make build` no. Antes, `hugo server -D` mostraba borradores que la búsqueda no encontraba.
+- **Ej. 3**: tabla `words(url, n)`, consulta `Q_STATS` y `data/stats.json`; el pie muestra el total.
+- **Ej. 4**: la búsqueda ordena por número de coincidencias (funciones puras `occurrences` y `score`).
+- **Ej. 5**: workflow de GitHub Actions que indexa, construye y despliega en GitHub Pages. En producción no corre ningún proceso mío: solo ficheros estáticos.
+- **Aportación propia**: cada resultado muestra su número de coincidencias.
+
 "Recuerda ... KISS!" :-)
