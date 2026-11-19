@@ -20,9 +20,23 @@ const haystack = post => normalize(`${post.title} ${post.tags.join(" ")} ${post.
 // Un post coincide si contiene TODOS los términos
 const matches = ts => post => ts.every(t => haystack(post).includes(t));
 
+// Veces que aparece el término en el texto
+const occurrences = (text, t) => text.split(t).length - 1;
+
+const score = ts => post => {
+  const h = haystack(post);
+  return ts.reduce((acc, t) => acc + occurrences(h, t), 0);
+};
+
+// Devuelve los posts que coinciden, ordenados por coincidencias (con `hits`)
 const search = (posts, query) => {
   const ts = terms(query);
-  return ts.length ? posts.filter(matches(ts)) : [];
+  if (!ts.length) return [];
+  const rank = score(ts);
+  return posts
+    .filter(matches(ts))
+    .map(post => ({ ...post, hits: rank(post) }))
+    .sort((a, b) => b.hits - a.hits);
 };
 
 // --- efectos (DOM) ----------------------------------------------------------
