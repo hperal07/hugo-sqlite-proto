@@ -29,6 +29,7 @@ CONTENT = Path("content")
 DB = Path("build/site.db")
 OUT_SEARCH = Path("static/search.json")
 OUT_TAGS = Path("data/tags.json")
+OUT_STATS = Path("data/stats.json")
 
 SCHEMA = """
 CREATE TABLE posts (
@@ -42,6 +43,10 @@ CREATE TABLE tags (
   url TEXT NOT NULL REFERENCES posts(url),
   tag TEXT NOT NULL,
   PRIMARY KEY (url, tag)
+);
+CREATE TABLE words (
+  url TEXT PRIMARY KEY REFERENCES posts(url),
+  n   INTEGER NOT NULL
 );
 """
 
@@ -66,6 +71,9 @@ FROM (
 )
 """
 
+Q_STATS = """
+SELECT json_object('pages', COUNT(*), 'words', COALESCE(SUM(n), 0)) FROM words
+"""
 # --- funciones puras ---------------------------------------------------------
 
 def split_front_matter(text):
@@ -89,6 +97,8 @@ def parse_meta(block):
     return {k.strip(): parse_scalar(v) for k, v in pairs}
 
 
+def count_words(text):
+    return len(text.split())
 # (patrón, reemplazo) aplicados en orden: Markdown → texto plano
 CLEANERS = [
     (r"```.*?```", " "),                              # bloques de código
@@ -145,11 +155,8 @@ def build_db(pages):
     con = sqlite3.connect(DB)
     con.executescript(SCHEMA)
     con.executemany(
-        "INSERT INTO posts(url, title, date, summary, body)"
-        " VALUES (:url, :title, :date, :summary, :text)", pages)
-    con.executemany(
-        "INSERT OR IGNORE INTO tags(url, tag) VALUES (?, ?)",
-        [(p["url"], t) for p in pages for t in p["tags"]])
+        "INSERT INTO words(url, n) VALUES (?, ?)",
+        [(p["url"], count_words(p["text"])) for p in pages])
     con.commit()
     return con
 
@@ -166,6 +173,7 @@ def main():
     con = build_db(pages)
     export(con, Q_SEARCH, OUT_SEARCH)
     export(con, Q_TAGS, OUT_TAGS)
+    export(con, Q_STATS, OUT_STATS)
     con.close()
     print(f"index: {len(pages)} páginas → {OUT_SEARCH}, {OUT_TAGS}")
 
