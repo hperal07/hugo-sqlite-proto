@@ -1,3 +1,4 @@
 <footer>
   <p class="meta">Generado con Hugo · índice con SQLite en build · sin base de datos en producción</p>
+  {{ with hugo.Data.stats }}<p class="meta">{{ .pages }} páginas · {{ .words }} palabras en total</p>{{ end }}
 </footer>
