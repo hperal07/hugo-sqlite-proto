@@ -155,6 +155,12 @@ def build_db(pages):
     con = sqlite3.connect(DB)
     con.executescript(SCHEMA)
     con.executemany(
+        "INSERT INTO posts(url, title, date, summary, body)"
+        " VALUES (:url, :title, :date, :summary, :text)", pages)
+    con.executemany(
+        "INSERT OR IGNORE INTO tags(url, tag) VALUES (?, ?)",
+        [(p["url"], t) for p in pages for t in p["tags"]])
+    con.executemany(
         "INSERT INTO words(url, n) VALUES (?, ?)",
         [(p["url"], count_words(p["text"])) for p in pages])
     con.commit()
