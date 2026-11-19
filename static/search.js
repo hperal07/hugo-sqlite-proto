@@ -49,7 +49,7 @@ const toItem = base => post => {
 
   const meta = document.createElement("span");
   meta.className = "meta";
-  meta.textContent = ` ${post.date.slice(0, 10)} — ${post.summary}`;
+  meta.textContent = ` ${post.date.slice(0, 10)} — ${post.summary} (${post.hits} coincidencias)`;
 
   const li = document.createElement("li");
   li.append(a, meta);
