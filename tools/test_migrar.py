@@ -44,7 +44,6 @@ class TestEtiquetas(unittest.TestCase):
     def test_sin_etiquetas(self):
         self.assertEqual(etiquetas_json([]), "[]")
 
-
 class TestTransformar(unittest.TestCase):
     def setUp(self):
         self.fila = transformar(ENTRADA, user_id=1, ahora="2026-11-16 12:00:00")
