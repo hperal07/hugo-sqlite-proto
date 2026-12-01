@@ -1,0 +1,8 @@
+python3 tools/migrar.py --destino "/home/ubuntuaso/chyrp-datos/copia.sqlite" 
+omitida   borrador-prueba
+omitida   borrador
+omitida   busqueda-sin-servidor
+omitida   consultas-sql
+omitida   hola-hugo
+omitida   sqlite-en-build-time
+migrar: 6 entradas leídas, 0 nuevas, 6 ya estaban
