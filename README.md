@@ -425,3 +425,39 @@ if __name__ == "__main__":
 ## Ejercicio que resolví
 - **Ej. 1**
 - **Ej. 5**
+
+# Migración de Chyrp Lite: de SQLite a MariaDB (P1.3)
+
+Esta rama (`mariadb`) extiende las herramientas del proyecto para permitir volcar los datos de una instancia de **Chyrp Lite** alojada en **SQLite** hacia un servidor **MariaDB**, manteniendo el esquema generado por la propia aplicación.
+
+## Cambios realizados
+
+* **`tools/sqlite2maria.py`**: Script en Python (biblioteca estándar) que actúa como un filtro Unix. Lee el fichero `.sqlite` en modo solo lectura (`mode=ro`) y genera por salida estándar un volcado SQL compatible con MariaDB (`SET NAMES utf8mb4`, `SET FOREIGN_KEY_CHECKS=0`, transacción única con `DELETE` previo e `INSERT` por lotes), omitiendo la tabla efímera `sessions`.
+* **`tools/test_sqlite2maria.py`**: Suite de pruebas unitarias (`unittest`) para verificar el comportamiento de las funciones puras de transformación y escape de literales sin necesidad de levantar un servidor de base de datos.
+* **`Makefile`**: Se añade el objetivo `maria` (y se registra en `.PHONY`) para automatizar la generación del fichero SQL de volcado (`build/chyrp.sql`) a partir de la ruta indicada en `ORIGEN`.
+
+## Uso
+
+### 1. Ejecutar las pruebas unitarias
+```bash
+El make test ejecuta lo siguiente correctamente:
+
+python3 -m unittest discover -s tools -v
+test_comilla_invertida_dentro (test_sqlite2maria.TestIdent) ... ok
+test_comillas_invertidas (test_sqlite2maria.TestIdent) ... ok
+test_insert_con_dos_filas (test_sqlite2maria.TestInsert) ... ok
+test_lotes (test_sqlite2maria.TestInsert) ... ok
+test_barra_invertida_se_escapa (test_sqlite2maria.TestLiteral) ... ok
+test_bytes_en_hexadecimal (test_sqlite2maria.TestLiteral) ... ok
+test_comilla_simple_se_duplica (test_sqlite2maria.TestLiteral) ... ok
+test_nulo_y_numeros (test_sqlite2maria.TestLiteral) ... ok
+test_unicode_y_saltos_de_linea_se_conservan (test_sqlite2maria.TestLiteral) ... ok
+test_es_pura (test_sqlite2maria.TestVolcado) ... ok
+test_tabla_vacia_solo_hace_delete (test_sqlite2maria.TestVolcado) ... ok
+test_vacia_antes_de_insertar (test_sqlite2maria.TestVolcado) ... ok
+test_volcado_completo (test_sqlite2maria.TestVolcado) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.001s
+
+OK
